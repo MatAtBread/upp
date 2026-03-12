@@ -46,7 +46,9 @@ export class Transformer {
       originPath,
       invocations: foundInvs,
       helpers,
-      pendingRules: registry.pendingRules // Shared reference
+      pendingRules: registry.pendingRules, // Shared reference
+      walkerDone: new WeakSet<SourceNode<any>>(),
+      transformer: this
     };
 
     helpers.context = context;
@@ -68,16 +70,17 @@ export class Transformer {
       helpers.currentInvocations = foundInvs;
     }
 
-    const walkerDone = new WeakSet<SourceNode<any>>();
-    context.walkerDone = walkerDone;
+    this.transform(registry.tree.root, helpers, context);
 
-    const it = this.walk(registry.tree.root, walkerDone);
+    return registry.tree.source;
+  }
+
+  transform(root: SourceNode<any>, helpers: UppHelpersBase<any>, context: RegistryContext) {
+    const it = this.walk(root, context.walkerDone);
     let newSubTree: SourceNode<any> | undefined = undefined;
     for (let { value, done } = it.next(); value && !done; { value, done } = it.next(newSubTree)) {
       newSubTree = this.transformNode(value, helpers, context);
     }
-
-    return registry.tree.source;
   }
 
   /**
@@ -121,7 +124,7 @@ export class Transformer {
   }
 
 
-  private transformNode(node: SourceNode<any>, helpers: UppHelpersBase<any>, context: RegistryContext): SourceNode<any> | undefined {
+  transformNode(node: SourceNode<any>, helpers: UppHelpersBase<any>, context: RegistryContext): SourceNode<any> | undefined {
     let iterations = 0;
     const MAX_ITERATIONS = 50;
     while (iterations < MAX_ITERATIONS) {

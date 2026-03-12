@@ -503,7 +503,9 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
         const root = this.root;
         const index = this.lastConsumedIndex || (this.invocation && this.invocation.invocationNode?.endIndex);
         if (index === undefined || index === null) return null;
-        return this.findNextNodeAfter(root, index);
+        let next = this.findNextNodeAfter(root, index);
+        //        next = (next && this.context?.transformer?.transform(next, this, this.context)) || next;
+        return next;
     }
 
     /**
@@ -526,18 +528,11 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
      * @param {string} [errorMessage] - Custom error message if consumption fails.
      * @returns {SourceNode<K> | null} The consumed node or null.
      */
-    consume<K extends LanguageNodeTypes>(expectedTypeOrOptions?: K | K[] | { type?: K | K[], message?: string, validate?: (n: SourceNode<LanguageNodeTypes>) => boolean }, errorMessage?: string): SourceNode<K> | null {
-        let expectedTypes: string[] | null = null;
+    consume<K extends LanguageNodeTypes>(expectedTypes?: K | K[],
+        errorMessage?: string): SourceNode<K> | null {
         let internalErrorMessage = errorMessage;
-        let validateFn: ((n: SourceNode<LanguageNodeTypes>) => boolean) | null = null;
 
-        if (typeof expectedTypeOrOptions === 'string') expectedTypes = [expectedTypeOrOptions];
-        else if (Array.isArray(expectedTypeOrOptions)) expectedTypes = expectedTypeOrOptions as string[];
-        else if (expectedTypeOrOptions && typeof expectedTypeOrOptions === 'object') {
-            expectedTypes = (Array.isArray(expectedTypeOrOptions.type) ? expectedTypeOrOptions.type : (expectedTypeOrOptions.type ? [expectedTypeOrOptions.type] : null)) as string[] | null;
-            internalErrorMessage = (expectedTypeOrOptions as any).message || errorMessage;
-            validateFn = (expectedTypeOrOptions as any).validate;
-        }
+        if (typeof expectedTypes === 'string') expectedTypes = [expectedTypes];
 
         const reportFailure = (foundNode: SourceNode<LanguageNodeTypes> | null) => {
             const macroName = this.invocation ? `@${this.invocation.name}` : "macro";
@@ -553,12 +548,11 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
         const node = this._getNextNode(expectedTypes);
 
         if (!node) {
-            if (expectedTypes || validateFn) reportFailure(null);
+            if (expectedTypes) reportFailure(null);
             return null;
         }
 
-        if (expectedTypes && !expectedTypes.includes(node.type)) reportFailure(node);
-        if (validateFn && !validateFn(node)) reportFailure(node);
+        if (expectedTypes && !expectedTypes.includes(node.type as K)) reportFailure(node);
 
         const isHoisted = this.invocation?.invocationNode && this.isDescendant(node, this.invocation.invocationNode);
 

@@ -65,7 +65,8 @@ export interface RegistryContext {
     pendingRules: Set<PendingRule<any>>;
     mutated?: boolean;
     /** The walker's visited-node set. Used by withXxx to unmark already-visited targets. */
-    walkerDone?: WeakSet<SourceNode<any>>;
+    walkerDone: WeakSet<SourceNode<any>>;
+    transformer: Transformer
 }
 
 type TreeSitterLang = Language;
