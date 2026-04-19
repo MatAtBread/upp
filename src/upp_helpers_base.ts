@@ -502,10 +502,17 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
         const index = this.lastConsumedIndex || (this.invocation && this.invocation.invocationNode?.endIndex);
         if (index === undefined || index === null) return null;
         let next = this.contextNode?.nextNamedSibling;
-        // if (next) {
-        //     this.context?.transformer?.transform(next, this, this.context);
-        //     next = this.contextNode?.nextNamedSibling;
-        // }
+        // If the next sibling is a macro invocation comment (/*@...*/),
+        // eagerly transform it so the consuming macro sees the expanded result
+        // rather than the raw comment. This enables sequential invocations
+        // like `@a @b expr` to chain correctly (right-to-left evaluation).
+        while (next && next.type === 'comment'
+            && next.text.startsWith('/*@')
+            && next.text.endsWith('*/')
+            && this.context?.transformer) {
+            this.context.transformer.transformNode(next, this, this.context);
+            next = this.contextNode?.nextNamedSibling;
+        }
         return next || null;
     }
 

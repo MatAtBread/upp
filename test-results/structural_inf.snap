@@ -1,12 +1,4 @@
 ==== examples/structural_inf.c ===
-
-
-
-
-/* S: NAME
-y: undefined
-s: ST2
-x: undefined */
 struct NAME {
     char c;
     char d;

@@ -180,7 +180,7 @@ function activate(context) {
             console.log(`[UPP] Using rootPath: ${rootPath}`);
             const hasJs = fs.existsSync(path.join(rootPath, 'index.js'));
             const indexScript = path.join(rootPath, hasJs ? 'index.js' : 'index.ts');
-            const nodeArgs = hasJs ? '' : '--experimental-strip-types';
+            const nodeArgs = hasJs ? '' : '';
             (0, child_process_1.exec)(`node ${nodeArgs} "${indexScript}" --transpile "${tempPath}" -I "${path.dirname(originalPath)}"`, { cwd: rootPath }, (err, stdout, stderr) => {
                 if (fs.existsSync(tempPath))
                     fs.unlinkSync(tempPath);

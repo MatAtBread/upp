@@ -1,7 +1,4 @@
 ==== examples/string/main.c ===
-/* A minimal C stdio/stdlib/string for upp to make it easy to
-   see the output of the examples but permit compilation
-*/
 extern int puts(const char *s);
 extern int printf(const char *format, ...);
 extern int fputs(const char *s, void *stream);
@@ -14,8 +11,7 @@ extern int snprintf(char *str, unsigned long size, const char *format, ...);
 extern unsigned long strlen(const char *s);
 extern void *stderr;
 extern void *_stderr;
-
-#include "strings.h"
+#include "upp-strings.h"
 #include "overload.h"
  String _int_method_String(int n) {
     String s = _Managed_allocate(_Managed_Sizeof_String(16));
@@ -87,9 +83,8 @@ _Managed_release(&b);
 _Managed_release(&a);return 0;
 }
 
-==== examples/string/strings.c ===
-/*implements:String*/
-#include "strings.h"
+==== examples/string/upp-strings.c ===
+#include "upp-strings.h"
 
 #include <string.h>
 String String_literal(const char *src) {
@@ -115,7 +110,7 @@ _Managed_release(&s);return String_literal(s->data);
 _Managed_release(&s);return strlen(s->data);
         }
 
-==== examples/string/strings.h ===
+==== examples/string/upp-strings.h ===
 #include "managed-struct.h"
 #include "std/package.h"
 
@@ -170,7 +165,7 @@ static inline int _Managed_ref_count(void *data) {
 #endif
 // __MANAGED_STRUCT__HUP
 typedef struct {
-    char data[];
+    char data[0];
 }* String;
 #define _Managed_Sizeof_String(n) (sizeof(*(String)0) + sizeof(((String)0)->data[0]) * (n))
 

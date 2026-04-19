@@ -2,7 +2,7 @@
 @include(package.hup)
 
 @ManagedStruct(struct {
-    char data[];
+    char data[0];
 }) String;
 
 @package(String)

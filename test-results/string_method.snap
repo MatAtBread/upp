@@ -1,7 +1,4 @@
 ==== examples/string_method.c ===
-/* A minimal C stdio/stdlib/string for upp to make it easy to
-   see the output of the examples but permit compilation
-*/
 extern int puts(const char *s);
 extern int printf(const char *format, ...);
 extern int fputs(const char *s, void *stream);
@@ -14,7 +11,6 @@ extern int snprintf(char *str, unsigned long size, const char *format, ...);
 extern unsigned long strlen(const char *s);
 extern void *stderr;
 extern void *_stderr;
-
 #include "managed-struct.h"
 #ifndef __MANAGED_STRUCT__HUP
 #define  __MANAGED_STRUCT__HUP
@@ -67,7 +63,7 @@ static inline int _Managed_ref_count(void *data) {
 #endif
 // __MANAGED_STRUCT__HUP
 typedef struct {
-    char data[];
+    char data[0];
 }* String;
 #define _Managed_Sizeof_String(n) (sizeof(*(String)0) + sizeof(((String)0)->data[0]) * (n))
 

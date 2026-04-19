@@ -153,7 +153,7 @@ extern void free(void *p);
           const arrayDecl = lastField.children && lastField.children.find(c => c.type === 'array_declarator');
           if (arrayDecl) {
               const sizeChild = arrayDecl.named && arrayDecl.named.size;
-              if (!sizeChild) {
+              if (!sizeChild || sizeChild.text === '0') {
                   const idNode = arrayDecl.named && arrayDecl.named.declarator;
                   if (idNode && idNode.type === 'field_identifier') {
                       flexibleMember = idNode.text;

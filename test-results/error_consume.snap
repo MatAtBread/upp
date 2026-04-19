@@ -1,7 +1,4 @@
 ==== examples/error_consume.c ===
-
-
-
 int main() {
     // 1. Wrong type (expression instead of block)
     // @test_error_type printf("Hello\n");

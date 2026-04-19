@@ -1,6 +1,5 @@
 ==== examples/storage.c ===
-
-/*  */ int x; /* declaration */
+int x; /* declaration */
 /* extern */ extern int y; /* declaration */
 /* static */ static int z; /* declaration */
 int main() {

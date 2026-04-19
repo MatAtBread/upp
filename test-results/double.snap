@@ -1,7 +1,4 @@
 ==== examples/double.c ===
-/* A minimal C stdio/stdlib/string for upp to make it easy to
-   see the output of the examples but permit compilation
-*/
 extern int puts(const char *s);
 extern int printf(const char *format, ...);
 extern int fputs(const char *s, void *stream);
@@ -17,18 +14,11 @@ extern void *_stderr;
 
 int main() {
     int x = 4 ;
-    int y = NaN  3;
+    int y = 12  ;
     printf("%s %d %d\n", x == 4 && y == 12 ? "PASS" : "FAIL", x, y);
     return 0;
 }
 
-==== COMPILATION ERROR ===
-./examples/double.c:19:13: error: use of undeclared identifier 'NaN'
-   19 |     int y = NaN  3;
-      |             ^
-./examples/double.c:19:16: error: expected ';' at end of declaration
-   19 |     int y = NaN  3;
-      |                ^
-      |                ;
-2 errors generated.
+==== RUN OUTPUT ===
+PASS 4 12
 

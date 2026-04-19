@@ -161,9 +161,8 @@ export function activate(context: vscode.ExtensionContext) {
 
             const hasJs = fs.existsSync(path.join(rootPath, 'index.js'));
             const indexScript = path.join(rootPath, hasJs ? 'index.js' : 'index.ts');
-            const nodeArgs = hasJs ? '' : '--experimental-strip-types';
 
-            exec(`node ${nodeArgs} "${indexScript}" --transpile "${tempPath}" -I "${path.dirname(originalPath)}"`, { cwd: rootPath }, (err, stdout, stderr) => {
+            exec(`node "${indexScript}" --transpile "${tempPath}" -I "${path.dirname(originalPath)}"`, { cwd: rootPath }, (err, stdout, stderr) => {
                 if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath);
 
                 let result = stdout.trim();

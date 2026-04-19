@@ -1,6 +1,6 @@
 #include "../io-lite.h"
 
-@include(strings.hup)
+@include(upp-strings.hup)
 @include(overload.hup)
 
 @method String String(int n) {

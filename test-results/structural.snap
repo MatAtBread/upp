@@ -1,9 +1,4 @@
 ==== examples/structural.c ===
-
-/* S: NAME
-y: undefined
-s: ST2
-x: undefined */
 struct NAME {
     char c;
     char d;
@@ -11,6 +6,8 @@ struct NAME {
     int ST2;
     long l;
 }
+
+
 
 
 

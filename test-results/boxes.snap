@@ -74,9 +74,6 @@ BoxRef create_box(int val) {
 }
 
 ==== examples/boxes.c ===
-/* A minimal C stdio/stdlib/string for upp to make it easy to
-   see the output of the examples but permit compilation
-*/
 extern int puts(const char *s);
 extern int printf(const char *format, ...);
 extern int fputs(const char *s, void *stream);
@@ -89,7 +86,6 @@ extern int snprintf(char *str, unsigned long size, const char *format, ...);
 extern unsigned long strlen(const char *s);
 extern void *stderr;
 extern void *_stderr;
-
 #include "box_ref_test.h"
 BoxRef create_boxes(int n) {
     BoxRef b = _Managed_allocate(_Managed_Sizeof_BoxRef(n));

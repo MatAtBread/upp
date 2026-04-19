@@ -1,6 +1,4 @@
 ==== examples/error_arity.c ===
-
-
 int main() {
     // Correct
     /* 1, 2 */

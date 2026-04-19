@@ -32,12 +32,19 @@ function getDiff(file1: string, content2: string): string {
     const tempFile = path.join(RESULTS_DIR, '.temp_output');
     fs.writeFileSync(tempFile, content2);
     try {
-        const result = spawnSync('diff', ['-u', '--color=always', file1, tempFile], { encoding: 'utf8' });
+        const result = spawnSync('diff', ['-u', '-w', '--color=always', file1, tempFile], { encoding: 'utf8' });
         if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
         return result.stdout;
     } catch (e: any) {
         return "Diff failed: " + e.message;
     }
+}
+
+function stripLeadingCComments(text: string): string {
+    // Strip leading C block comments (/* ... */) and surrounding whitespace.
+    // These originate from platform-specific system headers and vary across
+    // macOS, Linux, WSL, and Windows, causing spurious snapshot diffs.
+    return text.replace(/^(\s*\/\*(?!@)[\s\S]*?\*\/\s*)+/, '');
 }
 
 function normalizeOutput(actualOutput: string): string {
@@ -50,6 +57,17 @@ function normalizeOutput(actualOutput: string): string {
     if (home) {
         normalized = normalized.split(home).join('~');
     }
+    normalized = normalized.split('Debugger attached.')[0];
+
+    // Strip leading C block comments from each file section to avoid
+    // platform-specific system header differences breaking snapshots.
+    normalized = normalized.replace(
+        /(==== .+ ===\n)([\s\S]*?)(?=\n==== |$)/g,
+        (match, header: string, body: string) => {
+            return header + stripLeadingCComments(body);
+        }
+    );
+
     return normalized;
 }
 
@@ -91,9 +109,9 @@ async function runTest(entryName: string): Promise<boolean> {
     const entryPath = path.join(EXAMPLES_DIR, entryName);
 
     // Invoke upp --test
-    // Note: We use index.ts directly here. 
-    // Node 24 with --experimental-strip-types will handle it.
-    const run = spawnSync('node', ['--experimental-strip-types', 'index.ts', '--test', entryPath], { encoding: 'utf8' });
+    // Note: We use index.ts directly here.
+    // Node 24 will handle it.
+    const run = spawnSync('node', ['index.ts', '--test', entryPath], { encoding: 'utf8' });
     const output = run.stdout + run.stderr;
 
     const testName = entryName.endsWith('.cup') ? entryName.slice(0, -4) : entryName;

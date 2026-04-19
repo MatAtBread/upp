@@ -3,7 +3,7 @@
 @include(managed-struct.hup)
 
 @ManagedStruct(struct {
-    char data[];
+    char data[0];
 }) String;
 
 String create_string(const char *src) {

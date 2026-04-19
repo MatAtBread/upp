@@ -4,7 +4,7 @@
 
 @ManagedStruct(struct {
     int len;
-    char data[];
+    char data[0];
 }) String;
 
 @method(String) void print(String s) {
