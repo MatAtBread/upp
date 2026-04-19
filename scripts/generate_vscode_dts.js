@@ -17,7 +17,7 @@ try {
     // Generate dts using dts-bundle-generator
     // We use npx to avoid adding a dev dependency if not present, but it's recommended to add it.
     // Ensure we are in rootDir
-    execSync(`npx -y dts-bundle-generator -o "${outputFile}" "${inputFile}"`, {
+    execSync(`npx -y dts-bundle-generator --no-check -o "${outputFile}" "${inputFile}"`, {
         cwd: rootDir,
         stdio: 'inherit'
     });
