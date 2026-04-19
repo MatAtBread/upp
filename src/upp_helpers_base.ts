@@ -22,7 +22,6 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
     public contextNode: SourceNode<LanguageNodeTypes> | null;
     public invocation: Invocation | null;
     public lastConsumedNode: SourceNode<LanguageNodeTypes> | null;
-    public isDeferred: boolean;
     public currentInvocations: Invocation[];
     public consumedNodes: WeakSet<SourceNode<any>>;
     public context: RegistryContext | null;
@@ -48,7 +47,6 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
         this.contextNode = null;
         this.invocation = null;
         this.lastConsumedNode = null;
-        this.isDeferred = false;
         this.currentInvocations = [];
         this.consumedNodes = new WeakSet();
         this.context = null; // Back-reference to the local transform context
@@ -499,13 +497,16 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
      * Finds the next logical node after the macro invocation.
      * @private
      */
-    public _getNextNode(expectedTypes: string[] | null = null): SourceNode<LanguageNodeTypes> | null {
+    private _getNextNode(): SourceNode<LanguageNodeTypes> | null {
         const root = this.root;
         const index = this.lastConsumedIndex || (this.invocation && this.invocation.invocationNode?.endIndex);
         if (index === undefined || index === null) return null;
-        let next = this.findNextNodeAfter(root, index);
-        //        next = (next && this.context?.transformer?.transform(next, this, this.context)) || next;
-        return next;
+        let next = this.contextNode?.nextNamedSibling;
+        // if (next) {
+        //     this.context?.transformer?.transform(next, this, this.context);
+        //     next = this.contextNode?.nextNamedSibling;
+        // }
+        return next || null;
     }
 
     /**
@@ -515,7 +516,7 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
      */
     nextNode<K extends LanguageNodeTypes>(types: K | K[] | null = null): SourceNode<K> | null {
         const expectedTypes = (typeof types === 'string' ? [types] : types) as string[] | null;
-        const node = this._getNextNode(expectedTypes);
+        const node = this._getNextNode();
         if (node && expectedTypes && !expectedTypes.includes(node.type)) {
             return null;
         }
@@ -545,7 +546,7 @@ abstract class UppHelpersBase<LanguageNodeTypes extends string> {
             this.error(foundNode || (this.invocation && this.invocation.invocationNode) || this.contextNode!, msg!);
         };
 
-        const node = this._getNextNode(expectedTypes);
+        const node = this._getNextNode();
 
         if (!node) {
             if (expectedTypes) reportFailure(null);

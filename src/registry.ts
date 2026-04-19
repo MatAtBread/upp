@@ -45,7 +45,6 @@ export type { MaterializeOptions };
 
 export interface RegistryConfig {
     onMaterialize?: (outputPath: string, content: string, options: MaterializeOptions) => void;
-    filePath?: string;
     stdPath?: string;
     includePaths?: string[];
     cache?: DependencyCache;
@@ -80,7 +79,6 @@ class Registry {
     public config: RegistryConfig;
     public parentRegistry: Registry | null;
     public depth: number;
-    public filePath: string;
     public diagnostics: DiagnosticsManager;
     public language: TreeSitterLang; // Tree-sitter Language
     public helpers: UppHelpersBase<any> | null;
@@ -127,7 +125,6 @@ class Registry {
             throw new Error(`Maximum macro nesting depth exceeded (${this.depth})`);
         }
 
-        this.filePath = config.filePath || '';
         this.diagnostics = config.diagnostics || new DiagnosticsManager(config);
 
         let lang: any = C;

@@ -1,7 +1,9 @@
 import { UppHelpersBase } from './upp_helpers_base.ts';
-import type { Registry, RegistryContext } from './registry.ts';
+import type { Registry } from './registry.ts';
 import { SourceNode } from './source_tree.ts';
-import type { MacroResult, AnySourceNode, InterpolationValue } from './types.ts';
+import type { InterpolationValue } from './types.ts';
+
+const REVISIT_ON_WITH = true;
 
 export class FunctionSignature {
   public returnType: string;
@@ -880,6 +882,27 @@ export class UppHelpersC extends UppHelpersBase<CNodeTypes> {
         return callback(node as SourceNode<CNodeTypes>, shadowHelpers as UppHelpersC);
       }
     });
+
+    // Unmark already-visited identifiers in scope that are name-candidates,
+    // so the walker re-descends and fires the newly registered rule on them.
+    // We skip identifiers whose startIndex is already in firedAt — meaning
+    // the rule's callback has already run for them — to prevent double-firing
+    // when the walker re-visits a node after an insertion shifts its startIndex.
+    if (REVISIT_ON_WITH) {
+      const done = this.context?.walkerDone;
+      if (done) {
+        const searchRoot = definitionScope || this.root;
+        if (searchRoot) {
+          this.walk(searchRoot, (n) => {
+            if (!done.has(n)) return;
+            if (n.type !== 'identifier' && n.type !== 'type_identifier' && n.type !== 'field_identifier') return;
+            if (n.text !== definitionName) return;
+            if (firedAt.has(n.startIndex)) return; // Already handled by this rule
+            this.revisit(n);
+          });
+        }
+      }
+    }
   }
 
   /**
@@ -930,6 +953,31 @@ export class UppHelpersC extends UppHelpersBase<CNodeTypes> {
         return callback(node as SourceNode<CNodeTypes>, helpers as UppHelpersC);
       }
     });
+
+    // Unmark already-visited expression/identifier/literal nodes within scope
+    // whose type matches the target, so the walker re-descends and fires the
+    // newly registered rule on them. We call getType here (the same check the
+    // matcher uses) to avoid unmarking already-transformed nodes unnecessarily.
+    if (REVISIT_ON_WITH) {
+      const done = this.context?.walkerDone;
+      if (done) {
+        this.walk(scope as SourceNode<any>, (n) => {
+          const t = n.type;
+          if (!done.has(n)) return;
+          if (!t.endsWith('expression') && !t.endsWith('identifier') && !t.endsWith('literal')) return;
+          try {
+            const exprType = this.getType(n as SourceNode<CNodeTypes>, { resolve: true });
+            if (!exprType) return;
+            const isMatch = (typeof targetType === 'string')
+              ? (typeof exprType === 'string' && exprType === targetType)
+              : (exprType === targetType);
+            if (isMatch) this.revisit(n);
+          } catch {
+            // getType can throw on malformed nodes; safe to skip
+          }
+        });
+      }
+    }
   }
 
   /**
